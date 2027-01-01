@@ -192,8 +192,10 @@ int openL() {
     http.begin(LUNA_IP, LUNA_PORT, String(LUNA_URL_L) + "&key=" + String(LUNA_KEY));
 
     int httpCode = http.GET();
-    if (httpCode != 200)
+    if (httpCode != 200) {
+        http.end();
         return RESULT_ERROR;
+    }
 
     String body = http.getString();
     http.end();
@@ -216,6 +218,7 @@ void openLQ() {
 
     int httpCode = http.GET();
     if (httpCode != 200) {
+        http.end();
         status = STATUS_ERROR;
         return;
     }
@@ -339,12 +342,12 @@ void setup() {
 
 void loop() {	
 	if (!LED_COLOR_DEBUG) {
+        if (!twifiIsConnected())
+            twifiConnect(true);
+
         processButtons();
         processStatus();
 		processTicks();
-
-        if (!twifiIsConnected())
-            twifiConnect(true);
 	}
 	else {
 		strip.setPixelColor(0, strip.Color(ledDebug.r, ledDebug.g, ledDebug.b)); 
